@@ -99,12 +99,12 @@ th{color:#94a3b8;font-size:12px}
 <button class="kuning" id="btnKuning" onclick="scanAI('kuning')" disabled>SCAN UNTUK GOLD</button>
 <button class="biru" id="btnBiru" onclick="scanAI('biru')" disabled>SCAN UNTUK FWSG</button>
 </div>
-<div style="font-size:12px;color:#facc15;margin-top:8px;text-align:center">Scan Oranye khusus untuk GOLD<br>Scan Hijau khusus untuk total FWSG<br>Scan semua ss Gold - SELESAI - kirim ke MC - DELETE - Lanjut scan ss total FWS - SELESAI - kirim ke MC</div>
+<div style="font-size:12px;color:#facc15;margin-top:8px;text-align:center">ORANYE UNTUM SCAN TOTAL GOLD<br>HIJAU UNTUK SCAN TOTAL FWSG<br>CARA KERJA WEB SCAN KLIK PUSAT BANTUAN</div>
 <div class="row">
 <button class="refresh" onclick="refreshAll()">REFRESH</button>
 <button class="danger" onclick="clearAll()">DELETE</button>
 </div>
-<div style="font-size:12px;color:#94a3b8;margin-top:8px;text-align:center">Foto duplikat per tombol = ditolak! Nama + Total duplikat = ga masuk tabel!</div>
+<div style="font-size:12px;color:#94a3b8;margin-top:8px;text-align:center">MASIH BINGUNG CARA KERJA SCAN WEB? KLIK PUSAT BANTUAN UNTUK MEMPELAJARINYA</div>
 </div>
 <div class="card" id="resultCard" style="display:none">
 <label>Hasil Scan Terkunci, jika sudah selesai segera kirim ke MC</label>
@@ -235,8 +235,8 @@ async function scanAI(tipe){
     sudahSet.add(currentHash);
     sudahScan++;
     render();
-    document.getElementById('fotoInfo').innerText='📸 '+tipe.toUpperCase()+' BERHASIL! Masuk: '+infoGabung.masuk+' | Duplikat ditolak: '+infoGabung.ditolakDuplikat+' | Keyword ga cocok: '+infoGabung.ditolakKeyword+' - Pilih foto baru / tombol satunya lagi!';
-    document.getElementById('status').innerText='✅ '+(tipe==='kuning'?'GOLD':'FWSG')+' masuk! Masuk '+infoGabung.masuk+', Duplikat ditolak '+infoGabung.ditolakDuplikat+'. Total sekarang '+fmt(data.reduce((a,x)=>a+(Number(x.total)||0),0))+' ('+data.length+' nama)';
+    document.getElementById('fotoInfo').innerText=(tipe==='kuning'?'BERHASIL SCAN GOLD':'BERHASIL SCAN FWSG')+'! Masuk: '+infoGabung.masuk+' | Duplikat ditolak: '+infoGabung.ditolakDuplikat+' | Keyword ga cocok: '+infoGabung.ditolakKeyword+' - Pilih foto baru / tombol satunya lagi!';
+    document.getElementById('status').innerText=(tipe==='kuning'?'BERHASIL SCAN GOLD':'BERHASIL SCAN FWSG')+'! Masuk '+infoGabung.masuk+', Duplikat ditolak '+infoGabung.ditolakDuplikat+'. Total sekarang '+fmt(data.reduce((a,x)=>a+(Number(x.total)||0),0))+' ('+data.length+' nama)';
     document.getElementById('file').value='';
     base64Img="";currentHash="";
   }else{
@@ -298,7 +298,7 @@ function render(){
       • Hasil akan muncul 1x12jam/1x24 jam di WEB DATA RSS+HARGA<br>
       • Total hasil dan harga akan tertera disana,lebih cepat daripada admin yg hitung🗿<br>
       • Admin nya lemot,lebih cepet lewat WEB🔥<br>
-      • Kalau masih ada pertanyaan hubungi admin 0831-8658-7710
+      • Kalau masih ada pertanyaan hubungi admin
     </p>
     <button onclick="document.getElementById('popupBantuan').style.display='none'" style="width:100%;margin-top:15px;padding:13px;background:linear-gradient(90deg,#ff0000,#ff5500);color:white;border:none;border-radius:12px;font-weight:bold;font-size:16px;">OKE NGERTI</button>
   </div>
