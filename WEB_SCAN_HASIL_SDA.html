@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@400;600;700&display=swap" rel="stylesheet">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WEB_SCAN_HASIL_SDA</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{background:#000000;color:white;margin:0;padding:16px}
+p.sub{text-align:center;color:#94a3b8;font-size:13px;margin:0 0 14px}
+.card{background:#161616;border-radius:14px;padding:14px;margin-bottom:12px}
+label{font-size:13px;color:#cbd5e1}
+select{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:white;margin-top:6px}
+input[type=text],input[type=file]{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:white;margin-top:6px}
+button{width:100%;padding:13px;border:none;border-radius:11px;background:#22c55e;color:#052e16;font-weight:bold;font-size:15px;margin-top:10px;cursor:pointer}
+button:disabled{background:#475569;color:#cbd5e1}
+button.refresh{background:#ffffff;color:#451a03}
+button.danger{background:#ef4444;color:white}
+button.kirim{background:#ffffff;color:#052e16;font-size:16px}
+button.kuning{background:#fa8515;color:#422006;font-size:15px}
+button.biru{background:#6af838;color:#082f49;font-size:15px}
+#preview{width:100%;border-radius:10px;margin-top:10px;display:none;max-height:320px;object-fit:contain;background:#000}
+table{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px}
+th,td{border-bottom:1px solid #334155;padding:9px 6px;text-align:left}
+th{color:#94a3b8;font-size:12px}
+.total{display:flex;justify-content:space-between;font-weight:bold;font-size:17px;padding:12px 4px 4px}
+#status{font-size:13px;color:#facc15;min-height:18px;margin-top:8px;text-align:center;word-break:break-word}
+#debug{font-size:11px;color:#94a3b8;word-break:break-all;margin-top:8px;text-align:left;white-space:pre-wrap;background:#0f172a;padding:8px;border-radius:8px;display:none}
+.row{display:flex;gap:8px}
+.row button{flex:1}
+</style>
+</head>
+<body>
+<div style="display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:12px">
+<img src="https://i.ibb.co.com/7whdZ5k/IMG-20261128-WA0000.jpg"style= width:110px;height:110px;object-fit:cover;border-radius:50%">
+<div style="text-align:left">
+<div style="font-size:26px;font-weight:700;letter-spacing:2px;color:#ffffff;font-family:'Chakra Petch',sans-serif">MOVAZZ <span style="color:#fa1515">CLUB</span></div>
+<div style="font-size:9px;color:#94a3b8;letter-spacing:3px">WEB SCAN - HASIL SDA</div>
+</div>
+</div>
+<div class="card">
+<label>1. NICK</label>
+<input id="namaUser" type="text" placeholder="Contoh:Movazz,Greez,Zetsuu,Xiaozy,Lawe sr,Ventaa,Vizuaa" oninput="checkForm()">
+<label style="margin-top:12px;display:block">2. Worker</label>
+<select id="workerUser" onchange="checkForm()"><option value="">-- Pilih Worker --</option><option value="FWS">FWS</option><option value="GOLD">GOLD</option></select>
+<div id="status">Isi Nick & pilih Worker nya dulu</div>
+<div id="debug"></div>
+</div>
+<div class="card">
+<label>3. Pilih 1 Foto </label>
+<input id="file" type="file" accept="image/*" onchange="previewImg(event)">
+<div id="fotoInfo" style="font-size:12px;color:#94a3b8;margin-top:6px">Belum ada foto dipilih - Total foto udah di-scan: 0</div>
+<img id="preview">
+<label style="margin-top:12px;display:block">4. Kata Kunci/Nick </label>
+<input id="keyword" type="text" value="" placeholder="Nick bagian depan saja,jangan sampai akhir!!">
+<div class="row">
+<button class="kuning" id="btnKuning" onclick="scanAI('kuning')" disabled>SCAN UNTUK GOLD</button>
+<button class="biru" id="btnBiru" onclick="scanAI('biru')" disabled>SCAN UNTUK FWSG</button>
+</div>
+<div style="font-size:12px;color:#facc15;margin-top:8px;text-align:center">Scan Oranye khusus untuk GOLD<br>Scan Hijau khusus untuk total FWSG<br>Scan semua ss Gold - SELESAI - kirim ke MC - DELETE - Lanjut scan ss total FWS - SELESAI - kirim ke MC</div>
+<div class="row">
+<button class="refresh" onclick="refreshAll()">REFRESH</button>
+<button class="danger" onclick="clearAll()">DELETE</button>
+</div>
+<div style="font-size:12px;color:#94a3b8;margin-top:8px;text-align:center">Foto duplikat per tombol = ditolak! Nama + Total duplikat = ga masuk tabel!</div>
+</div>
+<div class="card" id="resultCard" style="display:none">
+<label>Hasil Scan Terkunci, jika sudah selesai segera kirim ke MC</label>
+<table><thead><tr><th>Nama</th><th>Total</th><th></th></tr></thead><tbody id="tbody"></tbody></table>
+<div class="total"><span>Total Semua:</span><span id="grandTotal">0</span></div>
+<button class="kirim" onclick="kirimKeSheets()">KIRIM KE MC</button>
+</div>
+<script>
+let base64Img="", mimeType="image/jpeg", data=[], isScanning=false, controller=null, allImgs=[], sudahScan=0, scannedKuning=new Set(), scannedBiru=new Set(), currentHash="";
+function fmt(n){return Number(n||0).toLocaleString('id-ID');}
+function unFmt(s){return Number(String(s).replace(/\./g,'').replace(/[^0-9]/g,''))||0;}
+const SHEETS_URL='https://script.google.com/macros/s/AKfycbyhvdn3gLww__pL9wuJYLtsZ-1ek5cCoOCqcA_Pp84zN8bknbzVjSSws3XjCfMrsG9Evg/exec';
+function checkForm(){const n=document.getElementById('namaUser').value.trim();const w=document.getElementById('workerUser').value;const ok=n!==''&&w!=='';document.getElementById('btnKuning').disabled=!ok;document.getElementById('btnBiru').disabled=!ok;if(!ok){document.getElementById('status').innerText='⚠️ Isi Nama + Pilih Worker (FWS / GOLD) dulu!';}else{document.getElementById('status').innerText='Selesai! '+n+' - '+w+' - Pilih 1 foto lalu pilih GOLD / FWSG!';}}
+window.onload=()=>{checkForm();};
+const sleep=(ms)=>new Promise(r=>setTimeout(r,ms));
+function hashFoto(str){let h=0;for(let i=0;i<str.length;i+=100){h=((h<<5)-h+str.charCodeAt(i))|0;}return h.toString()+'_'+str.length;}
+function cekKeyword(nama,keyword){
+  if(!keyword) return true;
+  const n=nama.trim().toLowerCase();
+  const k=keyword.trim().toLowerCase();
+  if(!n.startsWith(k)) return false;
+  const kataNama=n.split(/\s+/);
+  const kataKunci=k.split(/\s+/);
+  if(kataKunci.length>=2){
+    if(kataNama[0]!==kataKunci[0]) return false;
+    if(kataNama[1]!==kataKunci[1]) return false;
+  } else {
+    if(kataNama[0]!==kataKunci[0]) return false;
+  }
+  return true;
+}
+async function kirimKeSheets(){
+  const nama=document.getElementById('namaUser').value.trim();
+  const worker=document.getElementById('workerUser').value;
+  if(!nama){alert('Isi Nick dulu!');return;}
+  if(!worker){alert('Pilih Worker FWS / GOLD dulu!');return;}
+  if(!data.length){alert('Belum ada hasil scan!');return;}
+  if(!confirm('Kirim total '+fmt(data.reduce((a,x)=>a+(Number(x.total)||0),0))+' ke MC - '+nama+' ('+worker+') ?')) return;
+  try{
+    const total=data.reduce((a,x)=>a+(Number(x.total)||0),0);
+    document.getElementById('status').innerText='lagi Ngirimin total '+fmt(total)+' ke MC ('+worker+')...';
+    await fetch(SHEETS_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({nama:nama,worker:worker,total:total,detail:data})});
+    document.getElementById('status').innerText='Beres! Total '+fmt(total)+' udah masuk ke MC - '+nama+' ('+worker+')';
+    alert('Terkirim ke MC!');
+  }catch(e){document.getElementById('status').innerText='⚠️ Gagal kirim ke MC: '+e.message;alert('Gagal kirim: '+e.message);}
+}
+function refreshAll(){if(isScanning&&controller){controller.abort();isScanning=false;}document.getElementById('btnKuning').innerText='SCAN UNTUK GOLD';document.getElementById('btnBiru').innerText='SCAN UNTUK FWSG';document.getElementById('status').innerText='Udah di-refresh! Data di tabel AMAN, ga kehapus!';document.getElementById('file').value='';checkForm();}
+function clearAll(){refreshAll();data=[];base64Img="";allImgs=[];sudahScan=0;scannedKuning.clear();scannedBiru.clear();currentHash="";document.getElementById('preview').style.display='none';document.getElementById('preview').src='';document.getElementById('resultCard').style.display='none';document.getElementById('tbody').innerHTML='';document.getElementById('grandTotal').innerText='0';document.getElementById('fotoInfo').innerText='Belum ada foto dipilih - Total foto udah di-scan: 0';document.getElementById('status').innerText='Bersih! Semua data dihapus!';checkForm();}
+async function previewImg(e){
+  if(!e.target.files.length) return;
+  const f=e.target.files[0];
+  const du=await new Promise(res=>{
+    const img=new Image();const url=URL.createObjectURL(f);
+    img.onload=()=>{const max=1024;let w=img.width,h=img.height;if(w>max){h=h*max/w;w=max;}const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);res(c.toDataURL('image/jpeg',0.85));};
+    img.src=url;
+  });
+  const b64=du.split(',')[1];
+  const h=hashFoto(b64);
+  currentHash=h;
+  base64Img=b64;
+  allImgs.push(base64Img);
+  document.getElementById('fotoInfo').innerText='📸 Foto baru siap! Udah di-scan: '+sudahScan+' foto - Pilih GOLD / FWSG';
+  document.getElementById('preview').src=du;
+  document.getElementById('preview').style.display='block';
+  document.getElementById('status').innerText='Foto baru siap! Pilih Oranye atau Hijau! Data lama ('+data.length+' nama) aman!';
+}
+function showDebug(t){const d=document.getElementById('debug');d.style.display='block';d.innerText=t;}
+async function getModels(){return ['gemini-3.5-flash-lite','gemini-3.1-flash-lite','gemini-2.5-flash-lite','gemini-3.5-flash','gemini-3-flash-preview','gemini-2.5-flash'];}
+function gabungHasil(hasil,keyword,tipe){
+  let masuk=0, ditolakDuplikat=0, ditolakKeyword=0;
+  hasil.forEach(h=>{
+    let val=Number(h.total)||0;
+    if(!cekKeyword(h.nama,keyword)){ditolakKeyword++;return;}
+    let ada=data.find(x=>x.nama.toLowerCase()===h.nama.toLowerCase());
+    if(ada){
+      if(Math.abs(ada.total-val)<1000 || ada.total===val){ditolakDuplikat++;return;}
+      if(tipe==='kuning'){
+        ada.total+=val;masuk++;
+      } else {
+        if(val>ada.total) ada.total=val;
+        masuk++;
+      }
+    } else {
+      data.push({nama:h.nama,total:val});masuk++;
+    }
+  });
+  return {masuk,ditolakDuplikat,ditolakKeyword};
+}
+async function scanAI(tipe){
+  const nama=document.getElementById('namaUser').value.trim();const worker=document.getElementById('workerUser').value;
+  if(!nama){alert('Isi Nama dulu !');return;}
+  if(!worker){alert('Pilih Worker FWS / GOLD dulu !');return;}
+  if(!base64Img){alert('Pilih 1 foto dulu!');return;}
+  const sudahSet = tipe==='kuning'?scannedKuning:scannedBiru;
+  if(sudahSet.has(currentHash)){alert('⚠️ Foto ini UDAH DI-SCAN '+tipe.toUpperCase()+' Harap ganti foto lain / pencet tombol yang satunya! File ditolak!');document.getElementById('status').innerText='⚠️ Foto ini udah di-scan '+tipe+'! Harap ganti foto lain!';return;}
+  const keyword=document.getElementById('keyword').value.trim();
+  isScanning=true;document.getElementById('btnKuning').disabled=true;document.getElementById('btnBiru').disabled=true;
+  let models=await getModels();
+  let prompt="";
+  if(tipe==='kuning'){
+    prompt=`Lihat screenshot RANKING BANTUAN SDA ini. FOKUS HANYA KE BANNER KUNING / EMAS DI ATAS PALING ATAS. JANGAN baca tabel biru di bawah, JANGAN baca ranking, abaikan semua yang biru! Hanya baca 1 nama di banner kuning itu, contoh: Greez SG5 - 101.092.278 atau Xiaozeny Wx2 - 122.191.819. PENTING ANGKA: Salin angka PERSIS seperti di foto, jangan dikali 10! 101.092.278 tetap 101092278! Kata kunci: "${keyword}". Nama HARUS DIAWALI kata kunci itu dari huruf pertama. Kalau kata kunci = Greez, hanya ambil kalau banner depannya Greez. Kalau tidak cocok, kembalikan []. Jangan hapus kode belakang nama seperti SG5, Wx2, GG9. Kembalikan HANYA JSON valid tanpa penjelasan tanpa markdown, format: [{"nama":"Greez SG5","total":101092278}]`;
+  } else {
+    prompt=`Lihat screenshot RANKING BANTUAN SDA ini. FOKUS HANYA KE TABEL BIRU DI BAWAH. JANGAN baca banner kuning emas di atas, abaikan banner atas! Hanya baca SEMUA baris tabel biru, contoh: Xiaozeny Fx1 - 1.182.861.021, Lawe sr FL1 - 1.147.007.524. PENTING ANGKA: Salin angka PERSIS seperti di foto, jangan dikali 10! 1.182.861.021 tetap 1182861021! Kata kunci: "${keyword}". ATURAN KUNCI: Nama HARUS DIAWALI kata kunci itu, 2 kata pertama harus persis sama. Kalau kata kunci = Lawe sr, hanya ambil yang 2 kata pertamanya Lawe sr. Kalau kata kunci = Xiaozeny, hanya ambil yang depannya Xiaozeny. Kalau tidak cocok, jangan ambil. Jangan hapus kode belakang nama seperti FL1, Wx1, Fx1. Kembalikan HANYA JSON valid tanpa penjelasan tanpa markdown, format: [{"nama":"Xiaozeny Fx1","total":1182861021}]`;
+  }
+  const btnId = tipe==='kuning'?'btnKuning':'btnBiru';
+  document.getElementById('status').innerText=(tipe==='kuning'?'🔍':'🔎')+' LAGI PROSES '+(tipe==='kuning'?'SCAN TOTAL GOLD':'SCAN TOAL FWSG')+'...';
+  document.getElementById(btnId).innerText='Lagi Scan...';
+  let dapat=false;let lastErr='';let infoGabung=null;
+  for(let attempt=0;attempt<5&&!dapat;attempt++){
+    for(const model of models){
+      if(dapat) break;
+      controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),60000);
+      try{
+        const res=await fetch(`https://solitary-queen-3395.donghuamovie22.workers.dev/generate?model=${model}`,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:mimeType,data:base64Img}}]}]})});
+        clearTimeout(timeout);const json=await res.json();
+        if(json.error){lastErr='HTTP '+res.status+' - '+json.error.message;showDebug('Percobaan '+(attempt+1)+' - '+model+' error: '+lastErr+' - LONCAT KE MODEL BERIKUTNYA!');continue;}
+        let txt=json?.candidates?.[0]?.content?.parts?.[0]?.text||"";
+        if(!txt){lastErr='AI ngasih jawaban kosong';continue;}
+        txt=txt.replace(/```json|```/g,'').trim();const s=txt.indexOf('[');const e=txt.lastIndexOf(']')+1;
+        let hasil=JSON.parse(txt.slice(s,e));
+        infoGabung=gabungHasil(hasil,keyword,tipe);
+        dapat=true;break;
+      }catch(e){clearTimeout(timeout);lastErr=e.name==='AbortError'?'Timeout 60 detik - Internet lemot':e.message;showDebug('Percobaan '+(attempt+1)+' - '+model+' gagal: '+lastErr);continue;}
+    }
+    if(!dapat) await sleep(5000);
+  }
+  if(dapat){
+    sudahSet.add(currentHash);
+    sudahScan++;
+    render();
+    document.getElementById('fotoInfo').innerText='📸 '+tipe.toUpperCase()+' BERHASIL! Masuk: '+infoGabung.masuk+' | Duplikat ditolak: '+infoGabung.ditolakDuplikat+' | Keyword ga cocok: '+infoGabung.ditolakKeyword+' - Pilih foto baru / tombol satunya lagi!';
+    document.getElementById('status').innerText='✅ '+(tipe==='kuning'?'GOLD':'FWSG')+' masuk! Masuk '+infoGabung.masuk+', Duplikat ditolak '+infoGabung.ditolakDuplikat+'. Total sekarang '+fmt(data.reduce((a,x)=>a+(Number(x.total)||0),0))+' ('+data.length+' nama)';
+    document.getElementById('file').value='';
+    base64Img="";currentHash="";
+  }else{
+    document.getElementById('status').innerText='❌ Foto ini gagal: '+lastErr+' - Cek internet lu, coba pake WiFi lalu scan lagi! Data lama AMAN!';
+    allImgs.pop();
+  }
+  isScanning=false;document.getElementById('btnKuning').disabled=false;document.getElementById('btnBiru').disabled=false;document.getElementById('btnKuning').innerText='SCAN UNTUK GOLD';document.getElementById('btnBiru').innerText='SCAN UNTUK FWSG';checkForm();
+}
+function render(){
+  document.getElementById('resultCard').style.display='block';
+  const tb=document.getElementById('tbody');tb.innerHTML='';let total=0;
+  data.forEach((d,i)=>{
+    total+=Number(d.total)||0;
+    tb.innerHTML+=`<tr><td>${d.nama}</td><td>${fmt(d.total)}</td><td><button style="width:auto;padding:6px 10px;background:#ef4444;color:white;margin:0" onclick="data.splice(${i},1);render()">X</button></td></tr>`;
+  });
+  document.getElementById('grandTotal').innerText=fmt(total);
+}
+</script>
+</>
+</html>
