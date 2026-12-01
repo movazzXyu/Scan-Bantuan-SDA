@@ -218,7 +218,7 @@ async function scanAI(tipe){
       if(dapat) break;
       controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),60000);
       try{
-        const res=await fetch(`https://solitary-queen-3395.donghuamovie22.workers.dev/generate?model=${model}`,{method:'POST',headers:{'Content-Type':'application/json'},signal:controller.signal,body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:mimeType,data:base64Img}}]}]})});
+        const res=await fetch(`https://solitary-queen-3395.donghuamovie22.workers.dev/generate?model=${model}`,{method:'POST',headers: {'Content-Type': 'application/json', 'X-Secret': 'Movazz_Secret_2026_XyZ'},signal:controller.signal,body:JSON.stringify({contents:[{parts:[{text:prompt},{inlineData:{mimeType:mimeType,data:base64Img}}]}]})});
         clearTimeout(timeout);const json=await res.json();
         if(json.error){lastErr='HTTP '+res.status+' - '+json.error.message;showDebug('Percobaan '+(attempt+1)+' - '+model+' error: '+lastErr+' - LONCAT KE MODEL BERIKUTNYA!');continue;}
         let txt=json?.candidates?.[0]?.content?.parts?.[0]?.text||"";
