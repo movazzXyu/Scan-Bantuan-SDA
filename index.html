@@ -32,7 +32,48 @@ th{color:#94a3b8;font-size:12px}
 </style>
 </head>
 <body>
-<div style="display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:12px">
+<!-- POP-UP GAMING GLOW MERAH -->
+<style>
+@keyframes saberJalan{
+  0%{background-position:0% 50%}
+  100%{background-position:200% 50%}
+}
+@keyframes napasApi{
+  0%,100%{box-shadow:0 0 30px rgba(255,0,0,0.45),0 0 70px rgba(255,60,0,0.35),0 0 120px rgba(255,0,0,0.25)}
+  50%{box-shadow:0 0 45px rgba(255,0,0,0.65),0 0 100px rgba(255,60,0,0.5),0 0 160px rgba(255,0,0,0.35)}
+}
+.glow-box{
+  background:linear-gradient(90deg,#ff0000,#c84b0c,#ff0000);
+  background-size:200% 100%;
+  animation:saberJalan 3s linear infinite, napasApi 2.5s ease-in-out infinite;
+  padding:2px;
+  border-radius:22px;
+  max-width:430px;
+  width:100%;
+}
+</style>
+
+<div id="popupInfo" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;display:flex;align-items:center;justify-content:center;padding:15px;box-sizing:border-box;">
+  <div class="glow-box">
+    <div style="background:linear-gradient(180deg,#000000d8 0%,#0d0d0d 70%);border-radius:20px;padding:22px;color:white;position:relative;">
+      <h2 style="margin:0 0 4px;text-align:center;font-size:22px;letter-spacing:1px;text-shadow:0 0 15px rgba(255,0,0,0.8);">BACA DULU SUPAYA GA GAGAL SCAN</h2>
+      <p style="text-align:center;font-size:11px;color:#ff8a8a;margin:0 0 14px;letter-spacing:2px;">WELCOME TO WEB SCAN</p>
+      <p style="font-size:10px;line-height:1.7;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:12px;padding:14px;margin:0;">
+        1. Sebelum mulai scan tolong rubah DNS google<br>
+        2. Klik titik tiga pojok kanan web<br>
+        3. Pilih setelan dan ketik di pencarian DNS<br>
+        4. Klik DNS dan ganti bagian paling bawah<br>
+        5. Pilih cloudflare (1.1.1.1)<br>
+        6. Setelah itu kamu baru bisa scan tanpa gagal lagi<br>
+        7. Ketika masuk menu scan klik tombol refresh<br>
+        8. Sekarang kamu bisa bebas scan tanpa batas<br>
+        9. Asal sinyal nya bagus sih pasti aman.
+      </p>
+      <button onclick="document.getElementById('popupInfo').style.display='none'" style="width:100%;margin-top:15px;padding:13px;background:linear-gradient(90deg,#ff0000,#ff5500);color:white;border:none;border-radius:12px;font-weight:bold;font-size:16px;box-shadow:0 0 25px rgba(255,0,0,0.6);">GAS LANJUT SCAN..</button>
+    </div>
+  </div>
+</div>
+  <div style="display:flex;align-items:center;gap:12px;justify-content:center;margin-bottom:12px">
 <img src="https://i.ibb.co.com/7whdZ5k/IMG-20261128-WA0000.jpg"style= width:110px;height:110px;object-fit:cover;border-radius:50%">
 <div style="text-align:left">
 <div style="font-size:26px;font-weight:700;letter-spacing:2px;color:#ffffff;font-family:'Chakra Petch',sans-serif">MOVAZZ <span style="color:#fa1515">CLUB</span></div>
@@ -53,7 +94,7 @@ th{color:#94a3b8;font-size:12px}
 <div id="fotoInfo" style="font-size:12px;color:#94a3b8;margin-top:6px">Belum ada foto dipilih - Total foto udah di-scan: 0</div>
 <img id="preview">
 <label style="margin-top:12px;display:block">4. Kata Kunci/Nick </label>
-<input id="keyword" type="text" value="" placeholder="Nick bagian depan saja,jangan sampai akhir!!">
+<input id="keyword" type="text" value="" placeholder="Ketik Nick dengan jelas!!">
 <div class="row">
 <button class="kuning" id="btnKuning" onclick="scanAI('kuning')" disabled>SCAN UNTUK GOLD</button>
 <button class="biru" id="btnBiru" onclick="scanAI('biru')" disabled>SCAN UNTUK FWSG</button>
@@ -214,5 +255,53 @@ function render(){
   document.getElementById('grandTotal').innerText=fmt(total);
 }
 </script>
+<!-- PUSAT BANTUAN - MINIMALIS -->
+<button onclick="document.getElementById('popupBantuan').style.display='flex'" style="position:fixed !important;bottom:16px !important;right:16px !important;left:auto !important;width:auto !important;display:flex !important;align-items:center !important;gap:6px !important;background:rgba(0,0,0,0.75) !important;color:#ddd !important;border:1px solid rgba(255,255,255,0.2) !important;padding:6px 12px 6px 6px !important;border-radius:50px !important;cursor:pointer;z-index:9998 !important;backdrop-filter:blur(5px);">
+  <span style="width:22px !important;height:22px !important;min-width:22px !important;border:1.5px solid #ddd !important;border-radius:50% !important;display:flex !important;align-items:center !important;justify-content:center !important;font-size:13px !important;">?</span>
+  <span style="font-size:12px !important;font-weight:500 !important;letter-spacing:0.3px !important;">Pusat Bantuan</span>
+</button>
+<!-- POP-UP BANTUAN -->
+<div id="popupBantuan" style="position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:9999;display:none;align-items:center;justify-content:center;padding:10px;box-sizing:border-box;">
+  <div style="background:linear-gradient(180deg,#1a0505 0%,#0d0d0d 70%);color:white;max-width:380px;width:100%;border-radius:20px;padding:22px;border:2px solid #ff1a1a;box-shadow:0 0 30px rgba(255,0,0,0.45),0 0 70px rgba(255,60,0,0.3);">
+    <h2 style="margin:0 0 12px;text-align:center;">BANTUAN CEPAT</h2>
+    <p style="font-size:8px;line-height:1.7;background:rgba(255,255,255,0.05);border-radius:12px;padding:14px;margin:0;">
+      <b>MASALAH GEMINI GAGAL & GAMUNCUL HASIL SCAN<bR></b>
+        • Sebelum mulai scan tolong rubah DNS google<br>
+        • Klik titik tiga pojok kanan web<br>
+        • Pilih setelan dan ketik di pencarian DNS<br>
+        • Klik DNS dan ganti bagian paling bawah<br>
+        • Pilih cloudflare (1.1.1.1)<br>
+        • Setelah itu kamu baru bisa scan tanpa gagal lagi<br>
+        • Ketika masuk menu scan klik tombol refresh<br>
+        • Sekarang kamu bisa bebas scan tanpa batas<br>
+        • Asal sinyal nya bagus sih pasti aman.<br>
+      <b>MASALAH UDAH DI SCAN KOK GA MASUK LABEL?<br></b>
+      • Pastiin Work udah sesuai sama apa yang mau di scan<br>
+      • Pastiin File nya aman dan belum di scan<br>
+      • Pastiin kunci nicknya sesuai sama nickmu<br>
+      • 1foto cuman bisa 2x di scan,1x scan gold 1x scan fwsg<br>
+      • Asal kunci nama sesuai,data di tabel udah positif bakal masuk. <br>
+   <br>
+      <b>CARA KERJA WEB</b><br>
+      • Nick - Masukin nick awal atau panggilan kamu di game<br>
+      • Worker - Pilih worker sesuaikan apa yg mau di scan? GOLD/FWSG<br>
+      • Kata kunci - Sama seperti nick, fungsinya supaya ss di scan hasilnya ga kecampur sama nama player lain atau bisa kejadian ga kebaca sama web nya.<br>
+      • Scan Gold aja dulu 1 ss trus scan,hasil dah muncul pilih ss lagi trus scan lagi sampe habis ss gold yg mau di scan<br>
+      • Scan Fwsg itu paling enak karena sekali scan ss bisa dapet lebih dari 1 nama kalau emang namanya blm di scan.<br>
+      • Scan gold harus dilakukan bolak balik sebanyak berapa banyak total ss khusus gold kamu,ditumpuk terus di label sampai semua ss gold di scan,setelah itu baru tekan KIRIM KE MC<br>
+      • Scan fwsg bisa dilakukan ga terlalu banyak jika disetiap ss itu banyak namamu,sekali scan bisa dapet 6 nama sekaligus,jadi walaupun akun mu banyak bisa cepet selesai di scan, setelah itu tekan KIRIM KE MC<br>
+      • Ss gabisa di Scan 2x di satu tombol,udah ada tombol masing² jadi gaperlu bingung<br>
+      • 1 nama cuman bisa di scan sekali,gabisa di duplikat<br>
+      • Jangan kaget kalau misalnya di ss ada 5 nama tapi yg ke scan cuman 3, kemungkinan 2 nama lagi udah ke scan duluan dan udah masuk tabel dibawah,makanya ga di scan lagi<br> 
+      • Selalu baca keterangan diatas foto supaya tau kenapa hasil label sama di foto yg di scan berbeda<br>
+      • Usahakan selalu cek hasil sebelum KIRIM KE MC supaya meminimalisir kesalahan baca.<br>
+      • Hasil akan muncul 1x12jam/1x24 jam di WEB DATA RSS+HARGA<br>
+      • Total hasil dan harga akan tertera disana,lebih cepat daripada admin yg hitung🗿<br>
+      • Admin nya lemot,lebih cepet lewat WEB🔥<br>
+      • Kalau masih ada pertanyaan hubungi admin 0831-8658-7710
+    </p>
+    <button onclick="document.getElementById('popupBantuan').style.display='none'" style="width:100%;margin-top:15px;padding:13px;background:linear-gradient(90deg,#ff0000,#ff5500);color:white;border:none;border-radius:12px;font-weight:bold;font-size:16px;">OKE NGERTI</button>
+  </div>
+</div>
 </>
 </html>
